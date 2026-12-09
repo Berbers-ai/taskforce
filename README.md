@@ -15,7 +15,7 @@ Supabase → SQL Editor → plak `supabase/beveiliging.sql` → Run. Onderaan st
 (met je bestaande taken). Opnieuw uitvoeren geeft een nieuwe link; de oude werkt dan niet meer.
 
 ## Wekelijkse veiligheidscheck
-- **Live:** `.github/workflows/security.yml` draait elke maandag `scripts/security-check.mjs`. Die test de echte database
+- **Live:** `.github/workflows/security.yml` draait elk uur `scripts/security-check.mjs`. Die test de echte database
   van buitenaf met alleen de openbare sleutel (geen tabellen leesbaar, alleen de 6 app-functies, foute sleutels geweigerd).
   Bij een probleem faalt de workflow en mailt GitHub je. Handmatig: Actions → Veiligheidscheck → Run workflow.
 - **Lokaal:** `bash tests/security/run.sh` installeert `supabase/beveiliging.sql` op een lokale kopie en probeert in te breken.

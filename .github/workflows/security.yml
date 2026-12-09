@@ -2,7 +2,7 @@ name: Veiligheidscheck
 
 on:
   schedule:
-    - cron: '31 6 * * 1'   # elke maandag, ±07:31 Nederlandse tijd
+    - cron: '17 * * * *'   # elk uur (rond kwart over)
   workflow_dispatch:
 
 permissions:
