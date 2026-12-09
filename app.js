@@ -481,13 +481,17 @@
   }
 
   /* ---------- delen ---------- */
-  function shareUrl() { return location.origin + location.pathname + '#key=' + listKey; }
+  // De deellink gaat naar de installatiepagina; die onthoudt de lijst en helpt bij installeren
+  function shareUrl() { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'install.html#key=' + listKey; }
+  function isStandalone() { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
   function openShare(msg) {
     $('sheet-root').innerHTML = '<div class="backdrop" data-s="close"><div class="sheet" role="dialog" aria-label="Lijst delen">' +
       '<div class="sheet-head"><h2>Lijst delen</h2><button class="icon-btn" data-s="close" aria-label="Sluiten">✕</button></div>' +
       '<div class="card"><p>Met deze link open je deze lijst op een ander toestel, of deel je hem met iemand anders. Iedereen met de link kan de lijst zien en aanpassen.</p>' +
       '<div class="link-box">' + esc(shareUrl()) + '</div>' +
-      '<div class="btn-row"><button class="btn" data-s="share">' + (navigator.share ? 'Link delen' : 'Link kopiëren') + '</button></div></div>' +
+      '<div class="btn-row"><button class="btn" data-s="share">' + (navigator.share ? 'Link delen' : 'Link kopiëren') + '</button></div>' +
+      '<p class="hint">Wie de link opent, krijgt een knop om TaskForce als app te installeren.</p></div>' +
+      (isStandalone() ? '' : '<div class="card"><p><b>Als app op dit toestel</b><br>Zet TaskForce op je beginscherm, dan opent hij als een gewone app.</p><div class="btn-row"><a class="btn ghost" href="install.html" style="text-align:center;text-decoration:none">App installeren</a></div></div>') +
       '<div class="card"><p><b>Nieuwe link maken</b><br>De huidige link werkt daarna niet meer, ook niet op andere toestellen die hem gebruiken. Handig als de link bij de verkeerde persoon terecht is gekomen.</p>' +
       '<div class="btn-row"><button class="btn ghost" data-s="rotate">Nieuwe link maken</button></div></div>' +
       (msg ? '<p class="hint">' + esc(msg) + '</p>' : '') + '</div></div>';
@@ -520,6 +524,7 @@
       '<div class="btn-row"><input class="paste-in" id="paste-link" placeholder="https://…#key=…" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="use-link">Openen</button></div>' +
       '<p>Nog geen lijst? Begin hier een nieuwe. Daarna kun je hem met een link delen.</p>' +
       '<button class="btn ghost" id="new-list">Nieuwe lijst maken</button>' +
+      (isStandalone() ? '' : '<p class="hint" style="text-align:center"><a href="install.html" style="color:var(--a)">TaskForce als app installeren</a></p>') +
       (note ? '<p class="note">' + esc(note) + '</p>' : '');
   }
   function keyFromText(t) { var m = /#key=([0-9a-f]{64})/.exec(t || '') || /^\s*([0-9a-f]{64})\s*$/.exec(t || ''); return m ? m[1] : null; }
