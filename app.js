@@ -248,12 +248,22 @@
     $('main').hidden = true; $('share-btn').hidden = true; $('sync-status').innerHTML = '';
     $('welcome').hidden = false;
     $('welcome').innerHTML = '<h1>Welkom bij TaskForce</h1>' +
-      '<p>Heb je een link naar je lijst gekregen? Open die link, dan zie je je taken meteen.</p>' +
+      '<p>Heb je een link naar je lijst? Plak hem hieronder. Dat werkt ook in de app op je beginscherm.</p>' +
+      '<div class="btn-row"><input class="paste-in" id="paste-link" placeholder="https://…#key=…" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="use-link">Openen</button></div>' +
       '<p>Nog geen lijst? Begin hier een nieuwe. Daarna kun je hem met een link delen.</p>' +
-      '<button class="btn" id="new-list">Nieuwe lijst maken</button>' +
+      '<button class="btn ghost" id="new-list">Nieuwe lijst maken</button>' +
       (note ? '<p class="note">' + esc(note) + '</p>' : '');
   }
+  function keyFromText(t) { var m = /#key=([0-9a-f]{64})/.exec(t || '') || /^\s*([0-9a-f]{64})\s*$/.exec(t || ''); return m ? m[1] : null; }
+  function tryPasted() {
+    var k = keyFromText($('paste-link').value);
+    if (!k) { showWelcome('Dat is geen geldige link. Hij bevat #key= gevolgd door 64 tekens.'); return; }
+    useKey(k);
+  }
+  $('welcome').addEventListener('keydown', function (e) { if (e.target.id === 'paste-link' && e.key === 'Enter') tryPasted(); });
+  $('welcome').addEventListener('input', function (e) { if (e.target.id === 'paste-link' && keyFromText(e.target.value)) tryPasted(); });
   $('welcome').addEventListener('click', function (e) {
+    if (e.target.id === 'use-link') { tryPasted(); return; }
     if (e.target.id !== 'new-list') return;
     e.target.disabled = true;
     rpc('tf_create_list').then(function (k) {

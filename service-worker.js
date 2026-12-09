@@ -2,7 +2,7 @@
  * Netwerk eerst, zodat updates direct binnenkomen; de cache is alleen voor als je offline bent.
  * Verhoog CACHE bij elke nieuwe versie.
  */
-const CACHE = 'taskforce-v2';
+const CACHE = 'taskforce-v3';
 const ASSETS = ['./', './index.html', './app.js', './manifest.json', './icon-192.svg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
