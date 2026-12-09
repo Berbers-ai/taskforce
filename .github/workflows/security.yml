@@ -1,0 +1,23 @@
+name: Veiligheidscheck
+
+on:
+  schedule:
+    - cron: '31 6 * * 1'   # elke maandag, ±07:31 Nederlandse tijd
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Database van buitenaf testen
+        run: node scripts/security-check.mjs
