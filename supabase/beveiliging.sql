@@ -117,6 +117,8 @@ revoke execute on function public.tf_hash(text), public.tf_new_key(), public.tf_
 grant execute on function public.tf_create_list(), public.tf_get_tasks(text), public.tf_add_task(text, date, text),
   public.tf_update_task(text, uuid, text, boolean), public.tf_delete_tasks(text, uuid[]), public.tf_rotate_key(text)
   to anon, authenticated;
+-- Supabase geeft nieuwe functies automatisch aan anon/authenticated: hulpfuncties expliciet afschermen
+revoke execute on function public.tf_hash(text), public.tf_new_key(), public.tf_list(text) from anon, authenticated;
 
 -- ============ Oude tabel overzetten en op slot ============
 -- Alleen hier in de SQL Editor aan te roepen. Zet de taken uit de oude tabel "tasks" over (één keer)
