@@ -24,3 +24,8 @@ select tf_create_list() as k \gset
 select count(*) as eigen_lijst_leeg from tf_get_tasks(:'k');
 select text from tf_add_task(:'k', current_date, '  Mijn taak  ');
 select count(*) as nog_steeds_eigen from tf_get_tasks(:'k');
+\echo '--- 7. nieuwe functies: verplaatsen en wijzigingscheck alleen met eigen sleutel'
+select tf_move_task(repeat('c',64), gen_random_uuid(), current_date);
+select tf_changed(repeat('d',64));
+select tf_touch(gen_random_uuid());
+select tf_changed(:'k') is not null as wijzigingscheck_werkt;

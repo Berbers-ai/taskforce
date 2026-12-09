@@ -2,6 +2,14 @@
 
 Dagelijkse takenlijst (PWA), gesynchroniseerd via Supabase.
 
+## Gebruik
+- **Tik op een taak** om af te vinken. **⋯ of lang drukken** opent het menu: tekst wijzigen, naar vandaag/morgen/andere dag, verwijderen.
+- **Veeg naar links** om te verwijderen. Na elke verwijdering kun je 5 seconden **ongedaan maken**.
+- Onafgemaakte taken van eerdere dagen staan bovenaan bij **Vandaag**, met "Van gisteren".
+- **Tik op de datum** om naar een dag te springen; **veeg over de weekbalk** voor een andere week.
+- Werkt **offline**: wijzigingen wachten en gaan vanzelf mee zodra er weer verbinding is.
+- Volgt de **donkere modus** van je toestel.
+
 ## Beveiliging
 - Elke lijst heeft een geheime sleutel van 64 tekens; die zit in de deel-link (`#key=…`) en wordt op het toestel bewaard.
   In de database staat alleen een hash van de sleutel.
@@ -11,6 +19,8 @@ Dagelijkse takenlijst (PWA), gesynchroniseerd via Supabase.
 - Met "Nieuwe link maken" vervalt de oude link op alle toestellen.
 
 ## Instellen
+Al eerder `beveiliging.sql` gedraaid? Draai dan alleen `supabase/uitbreiding.sql` (je link blijft werken).
+
 Supabase → SQL Editor → plak `supabase/beveiliging.sql` → Run. Onderaan staat de link naar je lijst
 (met je bestaande taken). Opnieuw uitvoeren geeft een nieuwe link; de oude werkt dan niet meer.
 

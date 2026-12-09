@@ -22,7 +22,7 @@ anon_functions as (   -- functies die de app (anon) mag aanroepen
 ),
 unexpected_functions as (
   select proname from anon_functions
-  where proname not in ('tf_create_list', 'tf_get_tasks', 'tf_add_task', 'tf_update_task', 'tf_delete_tasks', 'tf_rotate_key')
+  where proname not in ('tf_create_list', 'tf_get_tasks', 'tf_add_task', 'tf_update_task', 'tf_delete_tasks', 'tf_rotate_key', 'tf_move_task', 'tf_changed')
 ),
 definer_no_path as (   -- security definer zonder vaste search_path
   select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -44,14 +44,15 @@ select 3, 'App kan geen tabellen rechtstreeks lezen/schrijven',
   case when exists (select 1 from table_rights) then 'LET OP' else 'OK' end,
   coalesce((select string_agg(x, ', ') from table_rights), '')
 union all
-select 4, 'App kan alleen de 6 TaskForce-functies aanroepen',
+select 4, 'App kan alleen de 8 TaskForce-functies aanroepen',
   case when exists (select 1 from unexpected_functions) then 'LET OP'
-       when (select count(*) from anon_functions) = 6 then 'OK' else 'LET OP' end,
+       when (select count(*) from anon_functions) = 8 then 'OK' else 'LET OP' end,
   coalesce((select string_agg(proname, ', ') from unexpected_functions), (select count(*) || ' functies' from anon_functions))
 union all
 select 5, 'Interne functies zijn afgeschermd',
   case when has_function_privilege('anon', 'public.tf_migrate_old()', 'execute')
-         or has_function_privilege('anon', 'public.tf_list(text)', 'execute') then 'LET OP' else 'OK' end, ''
+         or has_function_privilege('anon', 'public.tf_list(text)', 'execute')
+         or (to_regprocedure('public.tf_touch(uuid)') is not null and has_function_privilege('anon', 'public.tf_touch(uuid)', 'execute')) then 'LET OP' else 'OK' end, ''
 union all
 select 6, 'Functies met extra rechten hebben een vast zoekpad',
   case when exists (select 1 from definer_no_path) then 'LET OP' else 'OK' end,

@@ -5,8 +5,8 @@
   <polyline points="68,98 88,118 124,76" stroke="white" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="192" y2="192" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#3b82f6"/>
-      <stop offset="100%" stop-color="#1d4ed8"/>
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
     </linearGradient>
   </defs>
 </svg>

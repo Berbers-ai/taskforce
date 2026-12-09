@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 const app = fs.readFileSync('app.js', 'utf8');
 const URL_ = process.env.SUPA_URL_TEST || /var SUPA_URL = '([^']+)'/.exec(app)[1];
 const KEY = process.env.SUPA_KEY_TEST || /var SUPA_KEY = '([^']+)'/.exec(app)[1];
-const APP_FUNCS = ['tf_create_list', 'tf_get_tasks', 'tf_add_task', 'tf_update_task', 'tf_delete_tasks', 'tf_rotate_key'];
+const APP_FUNCS = ['tf_create_list', 'tf_get_tasks', 'tf_add_task', 'tf_update_task', 'tf_delete_tasks', 'tf_rotate_key', 'tf_move_task', 'tf_changed'];
 
 const headers = { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' };
 const results = [];
@@ -36,7 +36,7 @@ if (root.status === 200 && root.json && root.json.paths) {
   const funcs = paths.filter((p) => p.startsWith('/rpc/')).map((p) => p.slice(5));
   const extra = funcs.filter((f) => !APP_FUNCS.includes(f));
   check('Geen tabellen zichtbaar voor buitenstaanders', tables.length === 0, tables.join(', '));
-  check('Alleen de 6 app-functies zichtbaar', extra.length === 0, extra.length ? 'extra: ' + extra.join(', ') : `${funcs.length} functies`);
+  check('Alleen de app-functies zichtbaar', extra.length === 0, extra.length ? 'extra: ' + extra.join(', ') : `${funcs.length} functies`);
 } else {
   check('Overzicht niet openbaar (prima)', true, `status ${root.status}`);
 }
@@ -62,7 +62,7 @@ for (const t of ['tasks', 'tf_tasks', 'tf_lists']) {
 }
 
 // 5. Interne functies: niet aan te roepen
-for (const [f, body] of [['tf_list', { k: '0'.repeat(64) }], ['tf_new_key', {}], ['tf_hash', { k: 'x' }], ['tf_migrate_old', {}]]) {
+for (const [f, body] of [['tf_list', { k: '0'.repeat(64) }], ['tf_new_key', {}], ['tf_hash', { k: 'x' }], ['tf_migrate_old', {}], ['tf_touch', { lid: '00000000-0000-0000-0000-000000000000' }]]) {
   const r = await req('POST', `rpc/${f}`, body);
   check(`Interne functie ${f} afgeschermd`, r.status >= 400 && !/[0-9a-f]{64}/.test(r.text), `status ${r.status}`);
 }

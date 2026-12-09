@@ -31,10 +31,19 @@ n_ok=$(echo "$ctl" | grep -c '|OK|')
 atk=$(as_pg "$PSQL -f tests/security/aanval.sql" 2>&1)
 denied=$(echo "$atk" | grep -c 'permission denied')
 invalid=$(echo "$atk" | grep -c 'Ongeldige sleutel')
-[ "$denied" -ge 8 ] && ok "Buitenstaander kan tabellen en interne functies niet gebruiken ($denied geweigerd)" || bad "Slechts $denied pogingen geweigerd (verwacht 8)"
-[ "$invalid" -ge 5 ] && ok "Foute sleutels worden geweigerd ($invalid)" || bad "Foute sleutels niet allemaal geweigerd ($invalid van 5)"
+[ "$denied" -ge 9 ] && ok "Buitenstaander kan tabellen en interne functies niet gebruiken ($denied geweigerd)" || bad "Slechts $denied pogingen geweigerd (verwacht 9)"
+[ "$invalid" -ge 7 ] && ok "Foute sleutels worden geweigerd ($invalid)" || bad "Foute sleutels niet allemaal geweigerd ($invalid van 7)"
 echo "$atk" | grep -q "Mijn taak" && ok "Eigen nieuwe lijst werkt met eigen sleutel" || bad "Nieuwe lijst werkt niet"
+echo "$atk" | grep -qE "^ *t$" && ok "Wijzigingscheck werkt met eigen sleutel" || bad "Wijzigingscheck werkt niet"
 echo "$atk" | grep -qE "^ +hack|hack$" && bad "Er kon een taak worden ingevoegd zonder sleutel" || true
+
+# Upgrade-pad: uitbreiding.sql op een bestaande installatie; de link moet blijven werken
+key_before=$(as_pg "$PSQL -tA -c \"select key_hash from tf_lists where migrated\"")
+out=$(as_pg "$PSQL -v ON_ERROR_STOP=1 -tA -f supabase/uitbreiding.sql" 2>&1) && ok "uitbreiding.sql installeert zonder fouten" || bad "uitbreiding.sql geeft een fout: $(echo "$out" | grep ERROR | head -1)"
+key_after=$(as_pg "$PSQL -tA -c \"select key_hash from tf_lists where migrated\"")
+[ -n "$key_before" ] && [ "$key_before" = "$key_after" ] && ok "Bestaande link blijft werken na uitbreiding" || bad "Link is veranderd door uitbreiding.sql"
+n_ok=$(as_pg "$PSQL -tA -f supabase/controle.sql" 2>&1 | grep -c '|OK|')
+[ "$n_ok" = 8 ] && ok "controle.sql na uitbreiding: 8 van 8 OK" || bad "controle.sql na uitbreiding: $n_ok van 8 OK"
 
 as_pg "psql -X -q -c 'drop database if exists $DB'" >/dev/null 2>&1
 [ $fail = 0 ] && echo "Alles in orde." || echo "Er zijn problemen gevonden."
